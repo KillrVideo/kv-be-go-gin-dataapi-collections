@@ -29,11 +29,19 @@ func (r *VideoDAL) GetVideo(id string) (*models.Video, error) {
 	collection := r.DB.Collection("videos")
 
 	video := &models.Video{}
-
-	err1 := collection.FindOne(r.Ctx, filter.Eq("videoid", id)).Decode(&video)
+	projection := map[string]any{"$vector": true}
+	err1 := collection.FindOne(r.Ctx, filter.Eq("videoid", id),
+		options.CollectionFindOne().SetProjection(projection)).
+		Decode(&video)
 	if err1 != nil {
-		return nil, fmt.Errorf("query has failed: %w", err1)
+		return nil, fmt.Errorf("query1 has failed: %w", err1)
 	}
+
+	//var videoRaw json.RawMessage
+	//err2 := collection.FindOne(r.Ctx, filter.Eq("videoid", id)).Decode(&videoRaw)
+	//if err2 == nil {
+	//	fmt.Println("JSON: ", videoRaw)
+	//}
 
 	if video == nil {
 		return nil, fmt.Errorf("video not found")
@@ -108,10 +116,11 @@ func (r *VideoDAL) GetLatestVideos(limit int) (*[]models.Video, error) {
 
 func (r *VideoDAL) GetVideosByVector(vector [384]float32, limit int) (*[]models.Video, error) {
 	collection := r.DB.Collection("videos")
-
+	//projection := map[string]any{"$vector": false}
 	cursor := collection.Find(filter.F{},
 		options.CollectionFind().
 			SetSort(sort.Vector(vector)).
+			//		SetProjection(projection).
 			SetLimit(limit))
 	defer cursor.Close()
 

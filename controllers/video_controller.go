@@ -268,7 +268,7 @@ func (vc *VideoController) GetSimilarVideos(c *gin.Context) {
 			video.Score = rating.Score
 		}
 
-		fmt.Println("video.name: ", video.Name)
+		//fmt.Println("video.name: ", video.Name)
 
 		returnVal = append(returnVal, video)
 		uniqueVideoIDs[video.Name] = struct{}{}
