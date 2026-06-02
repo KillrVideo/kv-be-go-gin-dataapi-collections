@@ -27,7 +27,7 @@ go get github.com/datastax/astra-db-go
 go get -u github.com/gin-gonic/gin
 ```
 
-### Database collectiosn:
+### Database collections:
 1. Create a new keyspace named `killrvideo_dataapi`.
 2. Create the following non-vector-enabled collections:
  - `comments`

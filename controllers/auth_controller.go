@@ -45,6 +45,7 @@ func (ac *AuthController) Register(c *gin.Context) {
 
 	if err1 := c.BindJSON(&newUserReg); err1 != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err1.Error()})
+		return
 	}
 
 	//var creds models.UserCredentials
@@ -61,17 +62,23 @@ func (ac *AuthController) Register(c *gin.Context) {
 	user.LastName = newUserReg.LastName
 	user.CreatedDate = time.Now()
 	user.LastLoginDate = time.Now()
-	user.HashedPassword = hashPassword(newUserReg.Password)
 	user.AccountStatus = "active"
+
+	var err3 error
+	user.HashedPassword, err3 = hashPassword(newUserReg.Password)
+	if err3 != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err3.Error()})
+		return
+	}
 
 	// save to DB
 	ac.authDAL.SaveUser(user)
 	//ac.authDAL.SaveUserCreds(creds)
 
 	// gen token
-	token, err3 := issueToken(newUserId, newUserReg.Email)
-	if err3 != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err3.Error()})
+	token, err4 := issueToken(newUserId, newUserReg.Email)
+	if err4 != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err4.Error()})
 		return
 	}
 
@@ -87,6 +94,7 @@ func (ac *AuthController) Login(c *gin.Context) {
 
 	if err1 := c.BindJSON(&req); err1 != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error1": err1.Error()})
+		return
 	}
 
 	user, err2 := ac.authDAL.GetUserCredsByEmail(req.Email)
@@ -126,6 +134,7 @@ func (ac *AuthController) GetUser(c *gin.Context) {
 	user, err2 := ac.authDAL.GetUserById(id)
 	if err2 != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err2.Error()})
+		return
 	}
 
 	c.JSON(http.StatusOK, user)
@@ -136,12 +145,14 @@ func (ac *AuthController) GetCurrentUser(c *gin.Context) {
 	userid, err1 := getUserIdFromToken(c)
 	if err1 != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err1.Error()})
+		return
 	}
 
 	// get User from DB
 	user, err2 := ac.authDAL.GetUserById(userid)
 	if err2 != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err2.Error()})
+		return
 	}
 
 	c.JSON(http.StatusOK, user)
@@ -159,7 +170,6 @@ func (ac *AuthController) UpdateCurrentUser(c *gin.Context) {
 	var user models.User
 	var updateUserReq models.UserUpdateRequest
 	var userCreds models.UserCredentials
-	var password string
 	var passwordChanged bool
 	var origEmail string
 	var emailChanged bool
@@ -175,6 +185,7 @@ func (ac *AuthController) UpdateCurrentUser(c *gin.Context) {
 
 	if err3 := c.BindJSON(&updateUserReq); err1 != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err3.Error()})
+		return
 	} else {
 		// Update only the fields that are present in the request
 		if updateUserReq.FirstName != uuid.Nil.String() {
@@ -186,7 +197,12 @@ func (ac *AuthController) UpdateCurrentUser(c *gin.Context) {
 		}
 
 		if updateUserReq.Password != uuid.Nil.String() {
-			password = hashPassword(updateUserReq.Password)
+			password, err5 := hashPassword(updateUserReq.Password)
+			if err5 != nil {
+				c.JSON(http.StatusInternalServerError, gin.H{"error": err5.Error()})
+				return
+			}
+
 			passwordChanged = true
 			userCreds.Password = password
 		}
@@ -197,6 +213,7 @@ func (ac *AuthController) UpdateCurrentUser(c *gin.Context) {
 
 			if err4 != nil {
 				c.JSON(http.StatusInternalServerError, gin.H{"error": err4.Error()})
+				return
 			}
 
 			if userCreds != nil {
@@ -260,14 +277,14 @@ func validatePassword(password string, hashedPassword string) bool {
 	}
 }
 
-func hashPassword(password string) string {
+func hashPassword(password string) (string, error) {
 
 	hashed, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 	if err != nil {
-		panic(err)
+		return "", err
 	}
 
-	return string(hashed)
+	return string(hashed), nil
 }
 
 func issueToken(userID string, email string) (*Tokens, error) {
