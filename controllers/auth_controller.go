@@ -72,13 +72,16 @@ func (ac *AuthController) Register(c *gin.Context) {
 	}
 
 	// save to DB
-	ac.authDAL.SaveUser(user)
-	//ac.authDAL.SaveUserCreds(creds)
-
-	// gen token
-	token, err4 := issueToken(newUserId, newUserReg.Email)
+	err4 := ac.authDAL.SaveUser(user)
 	if err4 != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err4.Error()})
+		return
+	}
+
+	// gen token
+	token, err5 := issueToken(newUserId, newUserReg.Email)
+	if err5 != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err5.Error()})
 		return
 	}
 
@@ -183,7 +186,7 @@ func (ac *AuthController) UpdateCurrentUser(c *gin.Context) {
 
 	user.Userid = userid
 
-	if err3 := c.BindJSON(&updateUserReq); err1 != nil {
+	if err3 := c.BindJSON(&updateUserReq); err3 != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err3.Error()})
 		return
 	} else {
@@ -234,11 +237,19 @@ func (ac *AuthController) UpdateCurrentUser(c *gin.Context) {
 			ac.authDAL.UpdatePassword(userCreds)
 
 			if emailChanged {
-				ac.authDAL.DeleteUserCreds(origEmail)
+				err5 := ac.authDAL.DeleteUserCreds(origEmail)
+				if err5 != nil {
+					c.JSON(http.StatusInternalServerError, gin.H{"error": err5.Error()})
+					return
+				}
 			}
 		}
 
-		ac.authDAL.UpdateUser(user)
+		err6 := ac.authDAL.UpdateUser(user)
+		if err6 != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": err6.Error()})
+			return
+		}
 	}
 }
 

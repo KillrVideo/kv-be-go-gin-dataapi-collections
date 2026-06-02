@@ -105,13 +105,18 @@ func (r *AuthDAL) GetUserCredsByEmail(email string) (*models.UserCredentials, er
 	return user, nil
 }
 
-func (r *AuthDAL) SaveUser(user models.DBUser) {
+func (r *AuthDAL) SaveUser(user models.DBUser) error {
 	collection := r.DB.Collection("users")
 
-	collection.InsertOne(r.Ctx, user)
+	_, err := collection.InsertOne(r.Ctx, user)
+	if err != nil {
+		return err
+	}
+
+	return nil
 }
 
-func (r *AuthDAL) UpdateUser(user models.User) {
+func (r *AuthDAL) UpdateUser(user models.User) error {
 	collection := r.DB.Collection("users")
 
 	upd := update.Coll()
@@ -122,31 +127,57 @@ func (r *AuthDAL) UpdateUser(user models.User) {
 	upd.Set("last_login_date", user.LastLoginDate)
 	upd.Set("created_date", user.CreatedDate)
 
-	collection.UpdateOne(r.Ctx, filter.Eq("userid", user.Userid), upd)
+	_, err := collection.UpdateOne(r.Ctx, filter.Eq("userid", user.Userid), upd)
+	if err != nil {
+		return err
+	}
+
+	return nil
 }
 
-func (r *AuthDAL) SaveUserCreds(userCreds models.UserCredentials) {
+func (r *AuthDAL) SaveUserCreds(userCreds models.UserCredentials) error {
 	collection := r.DB.Collection("users")
 
-	collection.UpdateOne(r.Ctx, filter.Eq("userid", userCreds.Userid),
+	_, err := collection.UpdateOne(r.Ctx, filter.Eq("userid", userCreds.Userid),
 		update.Coll().Set("password", userCreds.Password).Set("email", userCreds.Email))
+	if err != nil {
+		return err
+	}
+
+	return nil
 }
 
-func (r *AuthDAL) UpdatePassword(userCreds models.UserCredentials) {
+func (r *AuthDAL) UpdatePassword(userCreds models.UserCredentials) error {
 	collection := r.DB.Collection("users")
 
-	collection.UpdateOne(r.Ctx, filter.Eq("userid", userCreds.Userid),
+	_, err := collection.UpdateOne(r.Ctx, filter.Eq("userid", userCreds.Userid),
 		update.Coll().Set("password", userCreds.Password))
+	if err != nil {
+		return err
+	}
+
+	return nil
 }
 
-func (r *AuthDAL) DeleteUserCreds(email string) {
+func (r *AuthDAL) DeleteUserCreds(email string) error {
 	collection := r.DB.Collection("users")
-	collection.DeleteOne(r.Ctx, filter.Eq("email", email))
+
+	_, err := collection.DeleteOne(r.Ctx, filter.Eq("email", email))
+	if err != nil {
+		return err
+	}
+
+	return nil
 }
 
-func (r *AuthDAL) RegisterLogin(userid string) {
+func (r *AuthDAL) RegisterLogin(userid string) error {
 	collection := r.DB.Collection("users")
 
-	collection.UpdateOne(r.Ctx, filter.Eq("userid", userid),
+	_, err := collection.UpdateOne(r.Ctx, filter.Eq("userid", userid),
 		update.Coll().Set("last_login_date", time.Now()))
+	if err != nil {
+		return err
+	}
+
+	return nil
 }
