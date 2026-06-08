@@ -191,15 +191,15 @@ func (ac *AuthController) UpdateCurrentUser(c *gin.Context) {
 		return
 	} else {
 		// Update only the fields that are present in the request
-		if updateUserReq.FirstName != uuid.Nil.String() {
+		if updateUserReq.FirstName != "" {
 			user.FirstName = updateUserReq.FirstName
 		}
 
-		if updateUserReq.LastName != uuid.Nil.String() {
+		if updateUserReq.LastName != "" {
 			user.LastName = updateUserReq.LastName
 		}
 
-		if updateUserReq.Password != uuid.Nil.String() {
+		if updateUserReq.Password != "" {
 			password, err5 := hashPassword(updateUserReq.Password)
 			if err5 != nil {
 				c.JSON(http.StatusInternalServerError, gin.H{"error": err5.Error()})

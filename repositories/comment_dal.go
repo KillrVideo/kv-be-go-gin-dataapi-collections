@@ -34,8 +34,12 @@ func (c *CommentDAL) GetCommentsByVideoId(videoid string, pageSize int) (*[]mode
 	return &comments, nil
 }
 
-func (c *CommentDAL) SaveComment(comment models.Comment) {
+func (c *CommentDAL) SaveComment(comment models.Comment) error {
 	collection := c.DB.Collection("comments")
 
-	collection.InsertOne(c.Ctx, comment)
+	_, err := collection.InsertOne(c.Ctx, comment)
+	if err != nil {
+		return err
+	}
+	return nil
 }

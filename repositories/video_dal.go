@@ -50,23 +50,39 @@ func (r *VideoDAL) GetVideo(id string) (*models.Video, error) {
 	return video, nil
 }
 
-func (r *VideoDAL) SaveVideo(video models.Video) {
+func (r *VideoDAL) SaveVideo(video models.Video) error {
 	collection := r.DB.Collection("videos")
 
-	collection.InsertOne(r.Ctx, video)
+	_, err := collection.InsertOne(r.Ctx, video)
+	if err != nil {
+		return err
+	}
+
+	return nil
 }
 
-func (r *VideoDAL) UpdateYoutubeId(videoid string, youtubeId string) {
+func (r *VideoDAL) UpdateYoutubeId(videoid string, youtubeId string) error {
 	collection := r.DB.Collection("videos")
 
-	collection.UpdateOne(r.Ctx, filter.Eq("videoid", videoid),
+	_, err := collection.UpdateOne(r.Ctx, filter.Eq("videoid", videoid),
 		update.Coll().Set("youtube_id", youtubeId))
+	if err != nil {
+		return err
+	}
+
+	return nil
 }
 
-func (r *VideoDAL) UpdateVideoView(videoid string, views int) {
+func (r *VideoDAL) UpdateVideoView(videoid string, views int) error {
 	collection := r.DB.Collection("videos")
-	collection.UpdateOne(r.Ctx, filter.Eq("videoid", videoid),
+
+	_, err := collection.UpdateOne(r.Ctx, filter.Eq("videoid", videoid),
 		update.Coll().Set("views", views))
+	if err != nil {
+		return err
+	}
+
+	return nil
 }
 
 func (r *VideoDAL) GetLatestVideosToday(day time.Time, limit int) (*[]models.Video, error) {

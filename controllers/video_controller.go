@@ -52,9 +52,10 @@ func NewVideoController(db *astra.Db, ctx context.Context) *VideoController {
 func (vc *VideoController) GetVideo(c *gin.Context) {
 	id := c.Param("id")
 
-	video, err2 := vc.videoDAL.GetVideo(id)
-	if err2 != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error2": err2.Error()})
+	video, err1 := vc.videoDAL.GetVideo(id)
+	if err1 != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error1": err1.Error()})
+		return
 	}
 
 	// make sure that we have a YouTubeID
@@ -120,7 +121,11 @@ func (vc *VideoController) SubmitVideo(c *gin.Context) {
 	}
 
 	// save video
-	vc.videoDAL.SaveVideo(video)
+	err6 := vc.videoDAL.SaveVideo(video)
+	if err6 != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err6})
+		return
+	}
 
 	// build and return response
 	videoResponse := models.VideoResponse{
@@ -245,14 +250,14 @@ func (vc *VideoController) GetSimilarVideos(c *gin.Context) {
 	//fmt.Println("similarVideos: ", similarVideos)
 
 	var returnVal []models.Video
-	uniqueVideoIDs := make(map[string]struct{})
+	uniqueVideoNames := make(map[string]struct{})
 
 	for _, video := range *similarVideos {
 		if video.Name == originalVideo.Name {
 			continue
 		}
 
-		if _, exists := uniqueVideoIDs[video.Name]; exists {
+		if _, exists := uniqueVideoNames[video.Name]; exists {
 			continue
 		}
 
@@ -268,10 +273,8 @@ func (vc *VideoController) GetSimilarVideos(c *gin.Context) {
 			video.Score = rating.Score
 		}
 
-		//fmt.Println("video.name: ", video.Name)
-
 		returnVal = append(returnVal, video)
-		uniqueVideoIDs[video.Name] = struct{}{}
+		uniqueVideoNames[video.Name] = struct{}{}
 
 		if len(returnVal) >= limit {
 			break
@@ -284,15 +287,19 @@ func (vc *VideoController) GetSimilarVideos(c *gin.Context) {
 func (vc *VideoController) RecordVideoView(c *gin.Context) {
 	videoid := c.Param("id")
 
-	video, err2 := vc.videoDAL.GetVideo(videoid)
-	if err2 != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"viewError2": err2})
+	video, err1 := vc.videoDAL.GetVideo(videoid)
+	if err1 != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"viewError1": err1})
 		return
 	}
 
 	views := video.Views + 1
 
-	vc.videoDAL.UpdateVideoView(videoid, views)
+	err2 := vc.videoDAL.UpdateVideoView(videoid, views)
+	if err2 != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"viewError2": err2})
+		return
+	}
 }
 
 func (vc *VideoController) GetComments(c *gin.Context) {
@@ -371,16 +378,21 @@ func (vc *VideoController) SubmitComment(c *gin.Context) {
 		CommentText:    commentReq.Text,
 		SentimentScore: 0,
 	}
-	vc.commentDAL.SaveComment(comment)
+
+	err4 := vc.commentDAL.SaveComment(comment)
+	if err4 != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err4})
+		return
+	}
 	//vc.commentDAL.SaveCommentByUser(comment)
 
 	firstName := ""
 	lastName := ""
 	userName := ""
 
-	user, err4 := vc.authDAL.GetUserById(userid)
-	if err4 != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err4.Error()})
+	user, err5 := vc.authDAL.GetUserById(userid)
+	if err5 != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err5.Error()})
 		fmt.Println("count not get user from authDAL")
 	} else {
 		firstName = user.FirstName
