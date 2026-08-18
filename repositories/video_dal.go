@@ -38,10 +38,6 @@ func (r *VideoDAL) GetVideo(id string) (*models.Video, error) {
 		return nil, fmt.Errorf("query1 has failed: %w", err1)
 	}
 
-	if video == nil {
-		return nil, fmt.Errorf("video not found")
-	}
-
 	return video, nil
 }
 
