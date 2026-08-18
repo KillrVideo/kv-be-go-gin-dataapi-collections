@@ -6,9 +6,9 @@ import (
 	"killrvideo/go-backend-astra-dataapi/models"
 	"time"
 
-	"github.com/datastax/astra-db-go/astra"
-	"github.com/datastax/astra-db-go/astra/filter"
-	"github.com/datastax/astra-db-go/astra/update"
+	"github.com/datastax/astra-db-go/v2/astra"
+	"github.com/datastax/astra-db-go/v2/astra/filter"
+	"github.com/datastax/astra-db-go/v2/astra/update"
 )
 
 type AuthDAL struct {

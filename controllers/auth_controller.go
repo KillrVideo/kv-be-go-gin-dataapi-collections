@@ -9,8 +9,8 @@ import (
 	"os"
 	"time"
 
-	"github.com/datastax/astra-db-go/astra"
-	astratypes "github.com/datastax/astra-db-go/astra/datatypes"
+	"github.com/datastax/astra-db-go/v2/astra"
+	astratypes "github.com/datastax/astra-db-go/v2/astra/datatypes"
 	"github.com/google/uuid"
 
 	"github.com/gin-gonic/gin"

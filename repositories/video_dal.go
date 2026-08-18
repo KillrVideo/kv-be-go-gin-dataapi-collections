@@ -6,11 +6,12 @@ import (
 	"killrvideo/go-backend-astra-dataapi/models"
 	"time"
 
-	astradb "github.com/datastax/astra-db-go/astra"
-	"github.com/datastax/astra-db-go/astra/filter"
-	"github.com/datastax/astra-db-go/astra/options"
-	"github.com/datastax/astra-db-go/astra/sort"
-	"github.com/datastax/astra-db-go/astra/update"
+	astradb "github.com/datastax/astra-db-go/v2/astra"
+	astratypes "github.com/datastax/astra-db-go/v2/astra/datatypes"
+	"github.com/datastax/astra-db-go/v2/astra/filter"
+	"github.com/datastax/astra-db-go/v2/astra/options"
+	"github.com/datastax/astra-db-go/v2/astra/sort"
+	"github.com/datastax/astra-db-go/v2/astra/update"
 )
 
 type VideoDAL struct {
@@ -36,12 +37,6 @@ func (r *VideoDAL) GetVideo(id string) (*models.Video, error) {
 	if err1 != nil {
 		return nil, fmt.Errorf("query1 has failed: %w", err1)
 	}
-
-	//var videoRaw json.RawMessage
-	//err2 := collection.FindOne(r.Ctx, filter.Eq("videoid", id)).Decode(&videoRaw)
-	//if err2 == nil {
-	//	fmt.Println("JSON: ", videoRaw)
-	//}
 
 	if video == nil {
 		return nil, fmt.Errorf("video not found")
@@ -130,7 +125,7 @@ func (r *VideoDAL) GetLatestVideos(limit int) (*[]models.Video, error) {
 	return &videos, nil
 }
 
-func (r *VideoDAL) GetVideosByVector(vector [384]float32, limit int) (*[]models.Video, error) {
+func (r *VideoDAL) GetVideosByVector(vector astratypes.Vector, limit int) (*[]models.Video, error) {
 	collection := r.DB.Collection("videos")
 	//projection := map[string]any{"$vector": false}
 	cursor := collection.Find(filter.F{},
