@@ -3,7 +3,7 @@ package models
 import (
 	"time"
 
-	astratypes "github.com/datastax/astra-db-go/astra/datatypes"
+	astratypes "github.com/datastax/astra-db-go/v2/astra/datatypes"
 )
 
 type Rating struct {

@@ -4,7 +4,6 @@ import (
 	"context"
 	"killrvideo/go-backend-astra-dataapi/controllers"
 	repo "killrvideo/go-backend-astra-dataapi/repositories"
-	"log"
 	"os"
 
 	"github.com/gin-gonic/gin"
@@ -21,11 +20,7 @@ func main() {
 		Endpoint: os.Getenv("ASTRA_DB_API_ENDPOINT"),
 	}
 
-	db, err := repo.NewAstraSession(cfg)
-
-	if err != nil {
-		log.Fatalf("Failed to connect to Astra: %v", err)
-	}
+	db := repo.NewAstraSession(cfg)
 
 	// controller definitions
 	authController := controllers.NewAuthController(db, baseCtx)

@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/datastax/astra-db-go/astra"
-	astratypes "github.com/datastax/astra-db-go/astra/datatypes"
+	"github.com/datastax/astra-db-go/v2/astra"
+	astratypes "github.com/datastax/astra-db-go/v2/astra/datatypes"
 	"github.com/gin-gonic/gin"
 )
 
@@ -110,7 +110,7 @@ func (vc *VideoController) SubmitVideo(c *gin.Context) {
 
 	video.Name = youtubeData.Title
 	video.PreviewImageLocation = youtubeData.ThumbnailUrl
-	video.Tags = youtubeData.Tags
+	//video.Tags = youtubeData.Tags
 
 	// get embedding from HuggingFace Space endpoint
 	hfResponse, err5 := getHFEmbeddingData(video.Name)

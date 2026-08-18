@@ -23,7 +23,7 @@ cd kv-be-go-gin-dataapi-collections
 
 # build and install dependencies
 go get github.com/golang-jwt/jwt/v5
-go get github.com/datastax/astra-db-go
+go get github.com/datastax/astra-db-go/v2
 go get -u github.com/gin-gonic/gin
 ```
 

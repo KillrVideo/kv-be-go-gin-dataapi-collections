@@ -1,8 +1,8 @@
 package repositories
 
 import (
-	"github.com/datastax/astra-db-go/astra"
-	"github.com/datastax/astra-db-go/astra/options"
+	"github.com/datastax/astra-db-go/v2/astra"
+	"github.com/datastax/astra-db-go/v2/astra/options"
 )
 
 type AstraConfig struct {
@@ -11,7 +11,7 @@ type AstraConfig struct {
 	Endpoint string
 }
 
-func NewAstraSession(cfg AstraConfig) (*astra.Db, error) {
+func NewAstraSession(cfg AstraConfig) *astra.Db {
 
 	client := astra.NewClient(
 		options.API().SetToken(cfg.Token),
@@ -20,5 +20,5 @@ func NewAstraSession(cfg AstraConfig) (*astra.Db, error) {
 
 	db := client.Database(cfg.Endpoint)
 
-	return db, nil
+	return db
 }
